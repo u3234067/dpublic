@@ -1,0 +1,82 @@
+import re
+
+def shorten_text(text):
+    """
+    Finds and shortens patterns in the text and generates a report.
+    """
+    # Regex to find patterns like WORD_WORD_..._WORD.WORD_WORD_..._WORD
+    # This pattern captures the two parts separated by the dot.
+    pattern = r'(\w+(?:_\w+)*)\.(\w+(?:_\w+)*)'
+    
+    modified_text = text
+    report_content = ""
+
+    # Find all occurrences of the pattern
+    matches = re.finditer(pattern, text)
+    
+    for match in matches:
+        old_full_string = match.group(0)
+        
+        # Process the first part before the dot
+        first_part = match.group(1)
+        shortened_first_part_words = []
+        for word in first_part.split('_'):
+            if len(word) > 4:
+                shortened_first_part_words.append(word[:4])
+            else:
+                shortened_first_part_words.append(word)
+        shortened_first_part = '_'.join(shortened_first_part_words)
+
+        # Process the second part after the dot
+        second_part = match.group(2)
+        shortened_second_part_words = []
+        for word in second_part.split('_'):
+            if len(word) > 4:
+                shortened_second_part_words.append(word[:4])
+            else:
+                shortened_second_part_words.append(word)
+        shortened_second_part = '_'.join(shortened_second_part_words)
+        
+        # Combine the shortened parts
+        new_full_string = f"{shortened_first_part}.{shortened_second_part}"
+        
+        # Replace the old string with the new one in the text
+        modified_text = modified_text.replace(old_full_string, new_full_string)
+        
+        # Add to the report
+        report_content += f"Original: {old_full_string}\n"
+        report_content += f"Replaced: {new_full_string}\n\n"
+
+    return modified_text, report_content
+
+def main():
+    """
+    Main function to read, process, and write files.
+    """
+    try:
+        # Read content from the input file
+        with open("input.txt", "r") as f:
+            input_content = f.read()
+
+        # Process the content
+        new_content, report_data = shorten_text(input_content)
+
+        # Write the new content to the output file
+        with open("output.txt", "w") as f:
+            f.write(new_content)
+        
+        # Write the report to the report file
+        with open("report.txt", "w") as f:
+            f.write(report_data)
+
+        print("Processing complete!")
+        print("Modified content written to 'output.txt'.")
+        print("Report of changes written to 'report.txt'.")
+
+    except FileNotFoundError:
+        print("Error: 'input.txt' not found. Please make sure the file exists.")
+    except Exception as e:
+        print(f"An error occurred: {e}")
+
+if __name__ == "__main__":
+    main()
